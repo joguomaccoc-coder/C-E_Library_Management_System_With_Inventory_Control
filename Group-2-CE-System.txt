@@ -1,0 +1,209 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+
+class Book {
+    int id;
+    String title;
+    int quantity;
+
+    Book(int id, String title, int quantity) {
+        this.id = id;
+        this.title = title;
+        this.quantity = quantity;
+    }
+
+    boolean isAvailable() {
+        return quantity > 0;
+    }
+}
+
+public class Main {
+    static ArrayList<Book> books = new ArrayList<>();
+    static Scanner sc = new Scanner(System.in);
+    static int nextId = 1;
+
+    public static void main(String[] args) {
+
+
+        addBookDirect("Java Programming Book 1", 10);
+        addBookDirect("HTML Basics", 5);
+        addBookDirect("Love is Colorblind Book", 25);
+        addBookDirect("Physics 2 Book Edition 1", 20);
+
+        while (true) {
+            System.out.println("--- C&E LIBRARY MANAGEMENT SYSTEM ---");
+            System.out.println("1. Admin");
+            System.out.println("2. Registrar");
+            System.out.println("3. Exit");
+            System.out.print("Enter choice: ");
+
+            int role = getIntInput();
+
+            switch (role) {
+                case 1: adminMenu(); break;
+                case 2: registrarMenu(); break;
+                case 3: 
+                    System.out.println("Exiting system...");
+                    return;
+                default: System.out.println("Invalid choice!");
+            }
+        }
+    }
+
+
+    static int getIntInput() {
+        while (!sc.hasNextInt()) {
+            System.out.print("Invalid input. Enter a number: ");
+            sc.next();
+        }
+        int value = sc.nextInt();
+        sc.nextLine();
+        return value;
+    }
+
+
+    static void addBookDirect(String title, int quantity) {
+        books.add(new Book(nextId++, title, quantity));
+    }
+
+
+    static void adminMenu() {
+        while (true) {
+            System.out.println("\n--- ADMIN MENU ---");
+            System.out.println("1. Add Book");
+            System.out.println("2. Update Quantity");
+            System.out.println("3. View Books");
+            System.out.println("4. Inventory Report");
+            System.out.println("5. Back");
+            System.out.print("Choice: ");
+
+            int choice = getIntInput();
+
+            switch (choice) {
+                case 1: addBook(); break;
+                case 2: updateQuantity(); break;
+                case 3: viewBooks(); break;
+                case 4: inventoryReport(); break;
+                case 5: return;
+                default: System.out.println("Invalid choice!");
+            }
+        }
+    }
+
+    static void addBook() {
+        System.out.print("Enter book title: ");
+        String title = sc.nextLine();
+
+        for (Book b : books) {
+            if (b.title.equalsIgnoreCase(title)) {
+                System.out.println("Book already exists! Updating quantity.");
+                System.out.print("Enter quantity to add: ");
+                int qty = getIntInput();
+                b.quantity += qty;
+                return;
+            }
+        }
+
+        System.out.print("Enter quantity: ");
+        int quantity = getIntInput();
+        books.add(new Book(nextId++, title, quantity));
+        System.out.println("Book added successfully!");
+    }
+
+    static void updateQuantity() {
+        viewBooks();
+        System.out.print("Enter Book ID: ");
+        int id = getIntInput();
+
+        for (Book b : books) {
+            if (b.id == id) {
+                System.out.print("Enter new quantity: ");
+                b.quantity = getIntInput();
+                System.out.println("Updated successfully!");
+                return;
+            }
+        }
+        System.out.println("Book not found!");
+    }
+
+    static void viewBooks() {
+        if (books.isEmpty()) {
+            System.out.println("No books available.");
+            return;
+        }
+
+        System.out.println("\nID | TITLE                           | QTY | STATUS");
+
+        for (Book b : books) {
+            System.out.printf("%-3d| %-30s | %-3d | %s\n",
+                    b.id,
+                    b.title,
+                    b.quantity,
+                    b.isAvailable() ? "Available" : "Out");
+        }
+    }
+
+    static void inventoryReport() {
+        int total = 0;
+        for (Book b : books) total += b.quantity;
+
+        System.out.println("\nTotal Titles: " + books.size());
+        System.out.println("Total Copies: " + total);
+    }
+
+
+    static void registrarMenu() {
+        while (true) {
+            System.out.println("\n--- REGISTRAR MENU ---");
+            System.out.println("1. Borrow Book");
+            System.out.println("2. Return Book");
+            System.out.println("3. View Books");
+            System.out.println("4. Back");
+            System.out.print("Choice: ");
+
+            int choice = getIntInput();
+
+            switch (choice) {
+                case 1: borrowBook(); break;
+                case 2: returnBook(); break;
+                case 3: viewBooks(); break;
+                case 4: return;
+                default: System.out.println("Invalid choice!");
+            }
+        }
+    }
+
+    static void borrowBook() {
+        viewBooks();
+        System.out.print("Enter Book ID to borrow: ");
+        int id = getIntInput();
+
+        for (Book b : books) {
+            if (b.id == id) {
+                if (b.quantity > 0) {
+                    b.quantity--;
+                    System.out.println("Book borrowed successfully!");
+                } else {
+                    System.out.println("Book is out of stock!");
+                }
+                return;
+            }
+        }
+        System.out.println("Book not found!");
+    }
+
+    static void returnBook() {
+        viewBooks();
+        System.out.print("Enter Book ID to return: ");
+        int id = getIntInput();
+
+        for (Book b : books) {
+            if (b.id == id) {
+                b.quantity++;
+                System.out.println("Book returned successfully!");
+                return;
+            }
+        }
+        System.out.println("Book not found!");
+    }
+}
